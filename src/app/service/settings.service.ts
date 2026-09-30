@@ -2,6 +2,7 @@ import { Injectable, OnDestroy, inject } from '@angular/core';
 import * as _ from 'lodash';
 import * as FileSaver from 'file-saver';
 import {Observable, Subject} from 'rxjs';
+import {Location} from '@angular/common';
 import {PlayerModel} from '../model/player.model';
 import {PlayerScoreModel} from '../model/player-score.model';
 import {GameExportModel, GAME_EXPORT_VERSION} from '../model/game-export.model';
@@ -17,6 +18,7 @@ const GAME_EXPORT_EXTENSION = '.json';
 })
 export class SettingsService implements OnDestroy {
   private excelService = inject(ExcelService);
+  private location = inject(Location);
 
   private _scoresUpdatedSubject: Subject<PlayerScoreModel[]> = new Subject<PlayerScoreModel[]>();
   private _lastRoundUpdatedSubject: Subject<PlayerScoreModel[]> = new Subject<PlayerScoreModel[]>();
@@ -49,6 +51,8 @@ export class SettingsService implements OnDestroy {
   constructor() {
     this.readFromLocalStorage();
     this.resetScores(false);
+    // Browser/mouse back and forward land here; show whichever page the URL now names.
+    this.location.subscribe(() => this.showPage(this.readPageFromUrl() ?? Pages.Rankings));
   }
 
   ngOnDestroy(): void {
@@ -75,6 +79,46 @@ export class SettingsService implements OnDestroy {
   showPageWithUrlParam(param: string): void {
     const index = Pages[param];
     this.showPage(index);
+  }
+
+  /** Shows a page as a new history entry so browser/mouse back returns to the previous page. */
+  navigateTo(index: number): void {
+    if (this.show[index]) {
+      return;
+    }
+
+    this.showPage(index);
+    this.location.go(this.buildPageUrl(index));
+  }
+
+  /**
+   * Shows the page named in the URL on load. A Rankings entry is slotted in underneath a deep
+   * link so browser/mouse back lands on Rankings instead of leaving the site.
+   */
+  restorePageFromUrl(): void {
+    const index = this.readPageFromUrl();
+    if (index === null || index === Pages.Rankings) {
+      return;
+    }
+
+    this.location.replaceState(this.buildPageUrl(Pages.Rankings));
+    this.navigateTo(index);
+  }
+
+  private readPageFromUrl(): number | null {
+    const query = this.location.path().split('?')[1] ?? '';
+    const index = Pages[new URLSearchParams(query).get('page') as keyof typeof Pages];
+    return index === undefined ? null : index;
+  }
+
+  private buildPageUrl(index: number): string {
+    if (index === Pages.Rankings) {
+      return `${location.pathname}`;
+    }
+
+    const queryParams = new URLSearchParams();
+    queryParams.set('page', Pages[index]);
+    return `${location.pathname}?${queryParams.toString()}`;
   }
 
   setColor(value: string): void {

@@ -82,12 +82,7 @@ export class RankingPageComponent implements OnInit, OnDestroy {
     }, 20000);
     // 20000 = 20 seconds
 
-    const queryParams = new URLSearchParams(window.location.search);
-    const pageParam = queryParams.get('page');
-
-    if (pageParam) {
-      this.settingsService.showPageWithUrlParam(pageParam);
-    }
+    this.settingsService.restorePageFromUrl();
   }
 
   ngOnDestroy(): void {

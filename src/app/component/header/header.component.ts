@@ -1,8 +1,6 @@
 import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { SettingsService } from '../../service/settings.service';
 import { ThemeService } from '../../service/theme.service';
-import { Pages } from '../../constants/constants';
-import { Location } from '@angular/common';
 
 @Component({
     selector: 'app-header',
@@ -77,18 +75,9 @@ import { Location } from '@angular/common';
 export class HeaderComponent {
   service = inject(SettingsService);
   themeService = inject(ThemeService);
-  private location = inject(Location);
 
 
   click(index: number): void {
-    const urlParam = Pages[index];
-    if (urlParam !== 'Rankings') {
-      const queryParams = new URLSearchParams()
-      queryParams.set('page', urlParam);
-      this.location.replaceState(`${location.pathname}?${queryParams.toString()}`);
-    } else {
-      this.location.replaceState(`${location.pathname}`);
-    }
-    this.service.showPage(index);
+    this.service.navigateTo(index);
   }
 }
