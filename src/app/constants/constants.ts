@@ -9,6 +9,10 @@ export const ACTION_CANCELLED_MESSAGE: string = 'Action Cancelled.';
 
 export const IMPORT_GAME_MESSAGE: string = 'This will overwrite your current settings and scores with the imported file.';
 export const IMPORT_GAME_SUCCESS_MESSAGE: string = 'Game imported successfully.';
+export const SHARE_GAME_COPIED_MESSAGE: string = 'Share link copied. Open it on another device to pick up this game.';
+export const SHARE_GAME_FAILED_MESSAGE: string = 'Could not share the game link.';
+export const LOAD_SHARED_GAME_MESSAGE: string = 'This link has a shared game. Loading it will overwrite your current settings and scores.';
+export const LOAD_SHARED_GAME_SUCCESS_MESSAGE: string = 'Shared game loaded successfully.';
 export const EXPORT_GAME_SUCCESS_MESSAGE: string = 'Game exported successfully.';
 
 export const PERFORM_THIS_ACTION: string = 'Are you sure you want to perform this action?';

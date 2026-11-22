@@ -12,6 +12,9 @@ import {COLOR_DEFAULT, FALSE_DEFAULT, TEN, TITLE_DEFAULT, TRUE_DEFAULT, ZERO, se
 
 const GAME_EXPORT_TYPE = 'application/json;charset=UTF-8';
 const GAME_EXPORT_EXTENSION = '.json';
+// Query param that carries a shared game. Its value starts with a format tag:
+// "z" = deflate-compressed JSON, "j" = plain JSON (browsers without CompressionStream).
+export const SHARE_PARAM = 'game';
 
 @Injectable({
   providedIn: 'root'
@@ -423,6 +426,88 @@ export class SettingsService implements OnDestroy {
       totals: _.cloneDeep(this.totals)
     };
   }
+
+  //#region Share Link
+  // Builds a link holding the whole game, so it can be picked up on another device or by another
+  // scorekeeper. The site is static, so the state rides in the URL instead of on a server.
+  public async buildShareUrl(): Promise<string> {
+    const json: string = JSON.stringify(this.buildGameExport());
+    const encoded: string = await this.encodeShareValue(json);
+    const params = new URLSearchParams();
+    params.set(SHARE_PARAM, encoded);
+    return `${location.origin}${location.pathname}?${params.toString()}`;
+  }
+
+  /** The shared-game value in the current URL, if this visit came from a share link. */
+  public readSharedGameFromUrl(): string | null {
+    const query = this.location.path().split('?')[1] ?? '';
+    return new URLSearchParams(query).get(SHARE_PARAM);
+  }
+
+  /** Drops the shared game from the URL so a reload or bookmark doesn't offer it again. */
+  public clearSharedGameFromUrl(): void {
+    const [path, query = ''] = this.location.path().split('?');
+    const params = new URLSearchParams(query);
+    params.delete(SHARE_PARAM);
+    const rest = params.toString();
+    this.location.replaceState(rest ? `${path || '/'}?${rest}` : (path || '/'));
+  }
+
+  public async parseShareValue(value: string): Promise<GameExportModel> {
+    let json: string;
+    try {
+      json = await this.decodeShareValue(value);
+    } catch {
+      throw new Error('That share link is broken or incomplete.');
+    }
+    return this.parseGameExport(json);
+  }
+
+  private async encodeShareValue(json: string): Promise<string> {
+    const bytes: Uint8Array = new TextEncoder().encode(json);
+    if (typeof CompressionStream === 'undefined') {
+      return 'j' + this.toBase64Url(bytes);
+    }
+    const compressed = await this.pipeBytes(bytes, new CompressionStream('deflate-raw'));
+    return 'z' + this.toBase64Url(compressed);
+  }
+
+  private async decodeShareValue(value: string): Promise<string> {
+    const tag: string = value.charAt(0);
+    const bytes: Uint8Array = this.fromBase64Url(value.slice(1));
+    if (tag === 'j') {
+      return new TextDecoder().decode(bytes);
+    }
+    if (tag === 'z' && typeof DecompressionStream !== 'undefined') {
+      return new TextDecoder().decode(await this.pipeBytes(bytes, new DecompressionStream('deflate-raw')));
+    }
+    throw new Error('Unsupported share format');
+  }
+
+  private async pipeBytes(bytes: Uint8Array, transform: CompressionStream | DecompressionStream): Promise<Uint8Array> {
+    const stream = new Blob([bytes as BlobPart]).stream().pipeThrough(transform);
+    return new Uint8Array(await new Response(stream).arrayBuffer());
+  }
+
+  private toBase64Url(bytes: Uint8Array): string {
+    let binary = '';
+    for (let i = 0; i < bytes.length; i++) {
+      binary += String.fromCharCode(bytes[i]);
+    }
+    return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  private fromBase64Url(value: string): Uint8Array {
+    const base64 = value.replace(/-/g, '+').replace(/_/g, '/');
+    const binary = atob(base64 + '='.repeat((4 - base64.length % 4) % 4));
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+    return bytes;
+  }
+
+  //#endregion
 
   // Parses and validates a backup file's contents. Throws with a message fit
   // to show the player directly if the file isn't a game backup this app can

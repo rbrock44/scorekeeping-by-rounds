@@ -95,3 +95,43 @@ describe('SettingsService names', () => {
     expect(service.names.length).toBe(service.numberOfPlayers);
   });
 });
+
+describe('SettingsService share link', () => {
+  let service: SettingsService;
+  let location: Location;
+
+  beforeEach(() => {
+    window.localStorage.clear();
+    TestBed.configureTestingModule({
+      providers: [ExcelService, SettingsService, provideLocationMocks()]
+    });
+    service = TestBed.inject(SettingsService);
+    location = TestBed.inject(Location);
+  });
+
+  afterEach(() => window.localStorage.clear());
+
+  it('should round-trip the game through a share link', async () => {
+    service.scores[2].score[3] = 9;
+    service.updateNames(['Alice']);
+    const url = new URL(await service.buildShareUrl());
+    const value = url.searchParams.get('game');
+
+    const data = await service.parseShareValue(value);
+    expect(data.scores[2].score[3]).toBe(9);
+    expect(data.names[0]).toBe('Alice');
+    expect(data.numberOfPlayers).toBe(service.numberOfPlayers);
+  });
+
+  it('should reject a broken share link', async () => {
+    await expectAsync(service.parseShareValue('zNotReal')).toBeRejectedWithError(/broken|not a valid/);
+  });
+
+  it('should strip the shared game from the url but keep the page', () => {
+    location.replaceState('/?page=Settings&game=zabc');
+    expect(service.readSharedGameFromUrl()).toBe('zabc');
+    service.clearSharedGameFromUrl();
+    expect(location.path()).toBe('/?page=Settings');
+    expect(service.readSharedGameFromUrl()).toBeNull();
+  });
+});

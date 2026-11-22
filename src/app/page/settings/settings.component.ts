@@ -16,7 +16,9 @@ import {
   RESET_EVERYTHING_SUCCESS_MESSAGE,
   RESET_SCORES_MESSAGE,
   RESET_SCORES_SUCCESS_MESSAGE,
-  SAVE_NAMES_SUCCESS_MESSAGE
+  SAVE_NAMES_SUCCESS_MESSAGE,
+  SHARE_GAME_COPIED_MESSAGE,
+  SHARE_GAME_FAILED_MESSAGE
 } from '../../constants/constants';
 import {GameExportModel} from '../../model/game-export.model';
 import { MatFormField, MatError, MatLabel } from '@angular/material/form-field';
@@ -135,6 +137,35 @@ export class SettingsComponent implements OnInit, OnDestroy {
           this.alertService.warn(ACTION_CANCELLED_MESSAGE, Date.now());
         }
       });
+    }
+  }
+
+  // Native share sheet on phones (text it, AirDrop it); clipboard copy everywhere else.
+  async shareGame(): Promise<void> {
+    let url: string;
+    try {
+      url = await this.settingsService.buildShareUrl();
+    } catch {
+      this.alertService.error(SHARE_GAME_FAILED_MESSAGE, Date.now());
+      return;
+    }
+
+    if (navigator.share) {
+      try {
+        await navigator.share({title: this.settingsService.makeRankingTitle(), url});
+        return;
+      } catch (error) {
+        if ((error as DOMException)?.name === 'AbortError') {
+          return;
+        }
+      }
+    }
+
+    try {
+      await navigator.clipboard.writeText(url);
+      this.alertService.success(SHARE_GAME_COPIED_MESSAGE, Date.now());
+    } catch {
+      this.alertService.error(SHARE_GAME_FAILED_MESSAGE, Date.now());
     }
   }
 
