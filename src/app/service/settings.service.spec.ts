@@ -192,3 +192,35 @@ describe('SettingsService game history', () => {
     expect(service.getHistory().map(entry => entry.game.totals[0])).toEqual([1]);
   });
 });
+
+describe('SettingsService history export', () => {
+  let service: SettingsService;
+  let excel: ExcelService;
+
+  beforeEach(() => {
+    window.localStorage.clear();
+    TestBed.configureTestingModule({
+      providers: [ExcelService, SettingsService, provideLocationMocks()]
+    });
+    service = TestBed.inject(SettingsService);
+    excel = TestBed.inject(ExcelService);
+  });
+
+  afterEach(() => window.localStorage.clear());
+
+  it('should export a summary sheet plus one sheet per saved game', () => {
+    const spy = spyOn(excel, 'exportAsExcelWorkbook');
+    service.updateNames(['Alice']);
+    service.updateScores(0, [5, 8, 0, 0, 0, 0, 0, 0, 0, 0]);
+    service.startNewGame();
+
+    service.exportHistoryToExcel();
+
+    const sheets = spy.calls.mostRecent().args[0];
+    expect(sheets.length).toBe(2);
+    expect(sheets[0].name).toBe('Summary');
+    expect(sheets[0].rows[0]['Winner']).toBe('Player 2');
+    expect(sheets[1].rows[0]['Name']).toBe('Alice');
+    expect(sheets[1].rows[1]['Round 1']).toBe(8);
+  });
+});

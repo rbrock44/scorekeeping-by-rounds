@@ -9,6 +9,7 @@ import {
   ACTION_CANCELLED_MESSAGE,
   DELETE_HISTORY_GAME_MESSAGE,
   DELETE_HISTORY_GAME_SUCCESS_MESSAGE,
+  EXPORT_HISTORY_SUCCESS_MESSAGE,
   LOAD_HISTORY_GAME_MESSAGE,
   LOAD_HISTORY_GAME_SUCCESS_MESSAGE,
   Pages,
@@ -28,6 +29,12 @@ interface HistoryRow {
       <div class="header-div">
         <header data-header-title>History</header>
       </div>
+
+      @if (rows.length > 0) {
+        <div class="history-actions">
+          <button data-button-export-all-history type="button" (click)="exportAll()">Export All</button>
+        </div>
+      }
 
       @if (rows.length === 0) {
         <div data-history-empty class="history-empty">
@@ -101,6 +108,11 @@ export class HistoryComponent implements OnInit {
         this.alertService.warn(ACTION_CANCELLED_MESSAGE, Date.now());
       }
     });
+  }
+
+  exportAll(): void {
+    this.settingsService.exportHistoryToExcel();
+    this.alertService.success(EXPORT_HISTORY_SUCCESS_MESSAGE, Date.now());
   }
 
   async share(entry: GameHistoryEntry): Promise<void> {

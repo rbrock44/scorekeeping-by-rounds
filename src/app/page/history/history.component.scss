@@ -92,3 +92,16 @@
     @include primaryButtonStyling();
   }
 }
+
+.history-actions {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 16px;
+
+  button {
+    height: 40px;
+    width: 200px;
+    font-size: 1rem;
+    @include buttonStyling();
+  }
+}

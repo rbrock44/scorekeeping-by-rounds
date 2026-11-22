@@ -7,7 +7,7 @@ import {PlayerModel} from '../model/player.model';
 import {PlayerScoreModel} from '../model/player-score.model';
 import {GameExportModel, GAME_EXPORT_VERSION} from '../model/game-export.model';
 import {GameHistoryEntry, GameStanding} from '../model/game-history.model';
-import {ExcelService, ExcelRow} from './excel.service';
+import {ExcelService, ExcelRow, ExcelSheet} from './excel.service';
 import {LocalStorageSaveItem} from '../model/local-storage-save-item.model';
 import {COLOR_DEFAULT, FALSE_DEFAULT, TEN, TITLE_DEFAULT, TRUE_DEFAULT, ZERO, setAll, Pages} from '../constants/constants';
 
@@ -376,34 +376,51 @@ export class SettingsService implements OnDestroy {
   }
 
   public exportScoresToExcel(): void {
-    const name: string = 'Name';
-    const total: string = 'Total';
-    const round: string = 'Round ';
-    const bonus: string = 'Bonus Round';
-    let dataArray: ExcelRow[] = [];
-
-    let i: number = 0;
-    for (i; i < this.numberOfPlayers; i++) {
-      let data: ExcelRow = {};
-      let x: number = 0;
-      data[name] = this.getPlayerName(i);
-      data[total] = this.totals[i];
-
-      for (x; x < this.scores[i].score.length; x++) {
-        data[round + (x + 1)] = this.scores[i].score[x];
-      }
-
-      if (this.hasBonusRound) {
-        data[bonus] = this.scores[i].bonus;
-      }
-
-      dataArray.push(data);
-    }
-
-    this.excelService.exportAsExcelFile(dataArray, this.makeRankingTitle());
+    this.excelService.exportAsExcelFile(this.buildExcelRows(this.buildGameExport()), this.makeRankingTitle());
 
     // This helped
     // https://medium.com/@madhavmahesh/exporting-an-excel-file-in-angular-927756ac9857
+  }
+
+  /** Every saved game in one workbook: a Summary sheet, then one sheet per game. */
+  public exportHistoryToExcel(): void {
+    const history: GameHistoryEntry[] = this.getHistory();
+    const summary: ExcelRow[] = history.map(entry => {
+      const winner: GameStanding | undefined = this.getStandings(entry.game)[0];
+      return {
+        'Game': entry.game.title,
+        'Date': new Date(entry.savedAt).toLocaleString(),
+        'Winner': winner?.name ?? '',
+        'Winning Score': winner?.total ?? '',
+        [entry.game.usePlayer ? 'Players' : 'Teams']: entry.game.numberOfPlayers,
+        'Rounds': entry.game.numberOfRounds
+      };
+    });
+
+    const sheets: ExcelSheet[] = [
+      {name: 'Summary', rows: summary},
+      ...history.map(entry => ({
+        name: `${entry.game.title} ${new Date(entry.savedAt).toLocaleDateString()}`,
+        rows: this.buildExcelRows(entry.game)
+      }))
+    ];
+
+    this.excelService.exportAsExcelWorkbook(sheets, 'Game_History');
+  }
+
+  // Ranked the same way as the current game's Export Scores: one row per player, in player order.
+  private buildExcelRows(game: GameExportModel): ExcelRow[] {
+    return game.scores.map((player: PlayerModel, i: number) => {
+      const row: ExcelRow = {
+        'Name': (game.names?.[i] ?? '').trim() || (game.usePlayer ? 'Player ' : 'Team ') + (i + 1),
+        'Total': game.totals[i]
+      };
+      player.score.forEach((score: number, x: number) => row['Round ' + (x + 1)] = score);
+      if (game.hasBonusRound) {
+        row['Bonus Round'] = player.bonus;
+      }
+      return row;
+    });
   }
 
   // Downloads the whole in-progress game (settings + every round's scores) as a

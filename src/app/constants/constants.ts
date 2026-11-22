@@ -12,6 +12,7 @@ export const NEW_GAME_EMPTY_MESSAGE: string = 'New game started. Nothing was sco
 export const LOAD_HISTORY_GAME_MESSAGE: string = 'This replaces your current game with the saved one. Press New Game first if you want to keep the current game.';
 export const LOAD_HISTORY_GAME_SUCCESS_MESSAGE: string = 'Saved game loaded.';
 export const DELETE_HISTORY_GAME_MESSAGE: string = 'This permanently deletes the saved game.';
+export const EXPORT_HISTORY_SUCCESS_MESSAGE: string = 'All saved games exported.';
 export const DELETE_HISTORY_GAME_SUCCESS_MESSAGE: string = 'Saved game deleted.';
 export const ACTION_CANCELLED_MESSAGE: string = 'Action Cancelled.';
 
