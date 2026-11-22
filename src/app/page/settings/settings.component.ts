@@ -18,6 +18,7 @@ import {
   RESET_EVERYTHING_MESSAGE,
   RESET_EVERYTHING_SUCCESS_MESSAGE,
   RESET_SCORES_MESSAGE,
+  RESET_SCORES_SAVED_SUCCESS_MESSAGE,
   RESET_SCORES_SUCCESS_MESSAGE,
   SAVE_NAMES_SUCCESS_MESSAGE,
   SHARE_GAME_COPIED_MESSAGE,
@@ -134,8 +135,10 @@ export class SettingsComponent implements OnInit, OnDestroy {
     if (dialogRef) {
       dialogRef.afterClosed().subscribe(shouldReset => {
         if (shouldReset) {
+          // Scores are about to be wiped; keep them in History so a mis-tap isn't permanent.
+          const saved: boolean = this.settingsService.saveCurrentGameToHistory();
           this.settingsService.resetScores(true);
-          this.alertService.success(RESET_SCORES_SUCCESS_MESSAGE, Date.now());
+          this.alertService.success(saved ? RESET_SCORES_SAVED_SUCCESS_MESSAGE : RESET_SCORES_SUCCESS_MESSAGE, Date.now());
         } else {
           this.alertService.warn(ACTION_CANCELLED_MESSAGE, Date.now());
         }

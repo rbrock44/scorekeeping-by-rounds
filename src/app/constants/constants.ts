@@ -1,7 +1,8 @@
 export const RESET_EVERYTHING_MESSAGE: string = 'This will reset everything to the default settings.';
-export const RESET_SCORES_MESSAGE: string = 'This will reset the scores only.';
+export const RESET_SCORES_MESSAGE: string = 'This will reset the scores only. The current scores are saved to History first.';
 export const APPLY_SETTING_MESSAGE: string = 'Applying settings changes will reset scores.';
 export const RESET_SCORES_SUCCESS_MESSAGE: string = 'Scores reset successfully.';
+export const RESET_SCORES_SAVED_SUCCESS_MESSAGE: string = 'Scores saved to History and reset.';
 export const RESET_EVERYTHING_SUCCESS_MESSAGE: string = 'Settings and scores reset successfully.';
 export const APPLY_SETTING_SUCCESS_MESSAGE: string = 'Settings applied successfully.';
 export const SAVE_NAMES_SUCCESS_MESSAGE: string = 'Names saved successfully.';
