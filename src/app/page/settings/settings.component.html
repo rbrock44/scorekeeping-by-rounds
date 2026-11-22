@@ -145,6 +145,10 @@
         </div>
 
         <div class="buttons">
+          <button data-button-new-game type="button"
+            (click)="newGame()"
+            class="apply-button">New Game
+          </button>
           <button data-button-apply
             (click)="applyToSettings()"
             [disabled]="!this.settingsFormGroup.valid"

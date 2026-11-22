@@ -42,6 +42,14 @@ import { ThemeService } from '../../service/theme.service';
             tabindex="0"
             class="nav-bar-link"
           data-settings-nav>Settings</a>
+          <a (click)="click(4)"
+            (keydown.enter)="click(4)"
+            (keydown.space)="click(4)"
+            [class.is-active]="service.show[4]"
+            [attr.aria-current]="service.show[4] ? 'page' : null"
+            tabindex="0"
+            class="nav-bar-link"
+          data-history-nav>History</a>
         </nav>
         <button type="button"
           class="theme-toggle"

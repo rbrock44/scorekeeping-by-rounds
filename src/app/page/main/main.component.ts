@@ -13,13 +13,14 @@ import { RankingPageComponent } from '../ranking-page/ranking-page.component';
 import { ScoreEntryPageComponent } from '../score-entry-page/score-entry-page.component';
 import { BonusEntryComponent } from '../bonus-entry/bonus-entry.component';
 import { SettingsComponent } from '../settings/settings.component';
+import { HistoryComponent } from '../history/history.component';
 
 @Component({
     selector: 'app-main',
     templateUrl: './main.component.html',
     styleUrls: ['./main.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [RankingPageComponent, ScoreEntryPageComponent, BonusEntryComponent, SettingsComponent]
+    imports: [RankingPageComponent, ScoreEntryPageComponent, BonusEntryComponent, SettingsComponent, HistoryComponent]
 })
 export class MainComponent implements OnInit {
   service = inject(SettingsService);

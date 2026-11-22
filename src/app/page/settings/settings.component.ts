@@ -12,6 +12,9 @@ import {
   EXPORT_GAME_SUCCESS_MESSAGE,
   IMPORT_GAME_MESSAGE,
   IMPORT_GAME_SUCCESS_MESSAGE,
+  NEW_GAME_EMPTY_MESSAGE,
+  NEW_GAME_MESSAGE,
+  NEW_GAME_SUCCESS_MESSAGE,
   RESET_EVERYTHING_MESSAGE,
   RESET_EVERYTHING_SUCCESS_MESSAGE,
   RESET_SCORES_MESSAGE,
@@ -140,33 +143,25 @@ export class SettingsComponent implements OnInit, OnDestroy {
     }
   }
 
-  // Native share sheet on phones (text it, AirDrop it); clipboard copy everywhere else.
   async shareGame(): Promise<void> {
-    let url: string;
     try {
-      url = await this.settingsService.buildShareUrl();
-    } catch {
-      this.alertService.error(SHARE_GAME_FAILED_MESSAGE, Date.now());
-      return;
-    }
-
-    if (navigator.share) {
-      try {
-        await navigator.share({title: this.settingsService.makeRankingTitle(), url});
-        return;
-      } catch (error) {
-        if ((error as DOMException)?.name === 'AbortError') {
-          return;
-        }
+      if (await this.settingsService.shareGameLink() === 'copied') {
+        this.alertService.success(SHARE_GAME_COPIED_MESSAGE, Date.now());
       }
-    }
-
-    try {
-      await navigator.clipboard.writeText(url);
-      this.alertService.success(SHARE_GAME_COPIED_MESSAGE, Date.now());
     } catch {
       this.alertService.error(SHARE_GAME_FAILED_MESSAGE, Date.now());
     }
+  }
+
+  newGame(): void {
+    this.openDialog(NEW_GAME_MESSAGE).afterClosed().subscribe(shouldStart => {
+      if (shouldStart) {
+        const saved: boolean = this.settingsService.startNewGame();
+        this.alertService.success(saved ? NEW_GAME_SUCCESS_MESSAGE : NEW_GAME_EMPTY_MESSAGE, Date.now());
+      } else {
+        this.alertService.warn(ACTION_CANCELLED_MESSAGE, Date.now());
+      }
+    });
   }
 
   exportGame(): void {

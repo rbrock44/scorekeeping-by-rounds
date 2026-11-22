@@ -6,6 +6,7 @@ import {Location} from '@angular/common';
 import {PlayerModel} from '../model/player.model';
 import {PlayerScoreModel} from '../model/player-score.model';
 import {GameExportModel, GAME_EXPORT_VERSION} from '../model/game-export.model';
+import {GameHistoryEntry, GameStanding} from '../model/game-history.model';
 import {ExcelService, ExcelRow} from './excel.service';
 import {LocalStorageSaveItem} from '../model/local-storage-save-item.model';
 import {COLOR_DEFAULT, FALSE_DEFAULT, TEN, TITLE_DEFAULT, TRUE_DEFAULT, ZERO, setAll, Pages} from '../constants/constants';
@@ -15,6 +16,9 @@ const GAME_EXPORT_EXTENSION = '.json';
 // Query param that carries a shared game. Its value starts with a format tag:
 // "z" = deflate-compressed JSON, "j" = plain JSON (browsers without CompressionStream).
 export const SHARE_PARAM = 'game';
+const HISTORY_KEY = 'history';
+// Oldest games drop off past this, so history can't fill up localStorage.
+const HISTORY_LIMIT = 100;
 
 @Injectable({
   providedIn: 'root'
@@ -31,7 +35,8 @@ export class SettingsService implements OnDestroy {
   // score entry
   // bonus entry
   // settings
-  show = [true, false, false, false]
+  // history
+  show = [true, false, false, false, false]
 
   title: string;
   shouldSortByPlayer: boolean;
@@ -164,7 +169,12 @@ export class SettingsService implements OnDestroy {
 
   //#region Reset Methods
   resetEverything(): void {
+    // History is an archive of finished games, not a setting, so it survives a full reset.
+    const history: string = window.localStorage.getItem(HISTORY_KEY);
     window.localStorage.clear();
+    if (history !== null) {
+      window.localStorage.setItem(HISTORY_KEY, history);
+    }
 
     this.numberOfRounds = +_.cloneDeep(TEN);
     this.numberOfPlayers = +_.cloneDeep(TEN);
@@ -407,7 +417,7 @@ export class SettingsService implements OnDestroy {
     FileSaver.saveAs(blob, (this.title || TITLE_DEFAULT) + '_backup_' + new Date().getTime() + GAME_EXPORT_EXTENSION);
   }
 
-  private buildGameExport(): GameExportModel {
+  public buildGameExport(): GameExportModel {
     return {
       version: GAME_EXPORT_VERSION,
       exportedAt: new Date().toISOString(),
@@ -427,15 +437,112 @@ export class SettingsService implements OnDestroy {
     };
   }
 
+  //#region Game History
+  /** Saves the current game to history (if any score was entered) and starts over with the same settings and names. */
+  public startNewGame(): boolean {
+    const saved: boolean = this.saveCurrentGameToHistory();
+    this.lastRoundNumber = 0;
+    this.resetScores(true);
+    this.saveToLocalStorage();
+    return saved;
+  }
+
+  public saveCurrentGameToHistory(): boolean {
+    if (!this.hasAnyScore()) {
+      return false;
+    }
+
+    const entry: GameHistoryEntry = {
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+      savedAt: new Date().toISOString(),
+      game: this.buildGameExport()
+    };
+    this.writeHistory([entry, ...this.getHistory()]);
+    return true;
+  }
+
+  /** Newest first. */
+  public getHistory(): GameHistoryEntry[] {
+    const stored: string = window.localStorage.getItem(HISTORY_KEY);
+    if (this.isNullOrUndefined(stored)) {
+      return [];
+    }
+
+    try {
+      const parsed: unknown = JSON.parse(stored);
+      return Array.isArray(parsed)
+        ? parsed.filter((entry: GameHistoryEntry) => entry && typeof entry.id === 'string' && this.isValidGameExport(entry.game))
+        : [];
+    } catch {
+      return [];
+    }
+  }
+
+  public deleteHistoryEntry(id: string): void {
+    this.writeHistory(this.getHistory().filter(entry => entry.id !== id));
+  }
+
+  /** A saved game's players with their names, highest total first. */
+  public getStandings(game: GameExportModel): GameStanding[] {
+    return game.totals
+      .map((total: number, i: number) => ({
+        name: (game.names?.[i] ?? '').trim() || (game.usePlayer ? 'Player ' : 'Team ') + (i + 1),
+        total
+      }))
+      .sort((a, b) => b.total - a.total);
+  }
+
+  private hasAnyScore(): boolean {
+    return this.scores.some(player => player.bonus !== 0 || player.score.some(score => +score !== 0));
+  }
+
+  private writeHistory(history: GameHistoryEntry[]): void {
+    let entries: GameHistoryEntry[] = history.slice(0, HISTORY_LIMIT);
+    // A full localStorage drops the oldest games until the rest fit.
+    while (entries.length > 0) {
+      try {
+        window.localStorage.setItem(HISTORY_KEY, JSON.stringify(entries));
+        return;
+      } catch {
+        entries = entries.slice(0, -1);
+      }
+    }
+    window.localStorage.removeItem(HISTORY_KEY);
+  }
+
+  //#endregion
+
   //#region Share Link
   // Builds a link holding the whole game, so it can be picked up on another device or by another
   // scorekeeper. The site is static, so the state rides in the URL instead of on a server.
-  public async buildShareUrl(): Promise<string> {
-    const json: string = JSON.stringify(this.buildGameExport());
+  public async buildShareUrl(game: GameExportModel = this.buildGameExport()): Promise<string> {
+    const json: string = JSON.stringify(game);
     const encoded: string = await this.encodeShareValue(json);
     const params = new URLSearchParams();
     params.set(SHARE_PARAM, encoded);
     return `${location.origin}${location.pathname}?${params.toString()}`;
+  }
+
+  /**
+   * Native share sheet on phones (text it, AirDrop it); clipboard copy everywhere else.
+   * Throws if neither works.
+   */
+  public async shareGameLink(game: GameExportModel = this.buildGameExport()): Promise<'shared' | 'copied' | 'cancelled'> {
+    const url: string = await this.buildShareUrl(game);
+
+    if (navigator.share) {
+      try {
+        await navigator.share({title: (game.title || TITLE_DEFAULT) + ' Rankings', url});
+        return 'shared';
+      } catch (error) {
+        if ((error as DOMException)?.name === 'AbortError') {
+          return 'cancelled';
+        }
+      }
+    }
+
+    await navigator.clipboard.writeText(url);
+    return 'copied';
   }
 
   /** The shared-game value in the current URL, if this visit came from a share link. */

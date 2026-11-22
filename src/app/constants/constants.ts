@@ -5,6 +5,13 @@ export const RESET_SCORES_SUCCESS_MESSAGE: string = 'Scores reset successfully.'
 export const RESET_EVERYTHING_SUCCESS_MESSAGE: string = 'Settings and scores reset successfully.';
 export const APPLY_SETTING_SUCCESS_MESSAGE: string = 'Settings applied successfully.';
 export const SAVE_NAMES_SUCCESS_MESSAGE: string = 'Names saved successfully.';
+export const NEW_GAME_MESSAGE: string = 'This saves the current game to History and starts a new one with the same settings and names.';
+export const NEW_GAME_SUCCESS_MESSAGE: string = 'Game saved to History. New game started.';
+export const NEW_GAME_EMPTY_MESSAGE: string = 'New game started. Nothing was scored, so nothing was saved to History.';
+export const LOAD_HISTORY_GAME_MESSAGE: string = 'This replaces your current game with the saved one. Press New Game first if you want to keep the current game.';
+export const LOAD_HISTORY_GAME_SUCCESS_MESSAGE: string = 'Saved game loaded.';
+export const DELETE_HISTORY_GAME_MESSAGE: string = 'This permanently deletes the saved game.';
+export const DELETE_HISTORY_GAME_SUCCESS_MESSAGE: string = 'Saved game deleted.';
 export const ACTION_CANCELLED_MESSAGE: string = 'Action Cancelled.';
 
 export const IMPORT_GAME_MESSAGE: string = 'This will overwrite your current settings and scores with the imported file.';
@@ -90,5 +97,6 @@ export enum Pages {
  Rankings,
  ScoreEntry,
  BonusRoundEntry,
- Settings
+ Settings,
+ History
 }

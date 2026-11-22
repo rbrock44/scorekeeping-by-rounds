@@ -135,3 +135,60 @@ describe('SettingsService share link', () => {
     expect(service.readSharedGameFromUrl()).toBeNull();
   });
 });
+
+describe('SettingsService game history', () => {
+  let service: SettingsService;
+
+  beforeEach(() => {
+    window.localStorage.clear();
+    TestBed.configureTestingModule({
+      providers: [ExcelService, SettingsService, provideLocationMocks()]
+    });
+    service = TestBed.inject(SettingsService);
+  });
+
+  afterEach(() => window.localStorage.clear());
+
+  it('should save the game to history and clear scores on new game', () => {
+    service.updateNames(['Alice']);
+    service.updateScores(0, [5, 8, 0, 0, 0, 0, 0, 0, 0, 0]);
+
+    expect(service.startNewGame()).toBe(true);
+
+    const history = service.getHistory();
+    expect(history.length).toBe(1);
+    expect(history[0].game.scores[1].score[0]).toBe(8);
+    expect(service.scores[1].score[0]).toBe(0);
+    expect(service.getPlayerName(0)).toBe('Alice');
+  });
+
+  it('should not save an unscored game', () => {
+    expect(service.startNewGame()).toBe(false);
+    expect(service.getHistory().length).toBe(0);
+  });
+
+  it('should rank standings by total with names', () => {
+    service.updateNames(['Alice']);
+    service.updateScores(0, [5, 8, 0, 0, 0, 0, 0, 0, 0, 0]);
+    const standings = service.getStandings(service.buildGameExport());
+    expect(standings[0]).toEqual({name: 'Player 2', total: 8});
+    expect(standings[1]).toEqual({name: 'Alice', total: 5});
+  });
+
+  it('should keep newest first, delete entries, and survive reset everything', () => {
+    service.updateScores(0, [1, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+    service.startNewGame();
+    service.updateScores(0, [2, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+    service.startNewGame();
+
+    let history = service.getHistory();
+    expect(history.map(entry => entry.game.totals[0])).toEqual([2, 1]);
+
+    service.resetEverything();
+    history = service.getHistory();
+    expect(history.length).toBe(2);
+
+    service.deleteHistoryEntry(history[0].id);
+    expect(service.getHistory().map(entry => entry.game.totals[0])).toEqual([1]);
+  });
+});
