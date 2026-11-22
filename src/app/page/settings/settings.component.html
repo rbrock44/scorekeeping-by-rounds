@@ -116,6 +116,34 @@
           </div>
         </div>
 
+        <!-- NAMES  -->
+        <div data-names-input>
+          <div data-names-title class="names-title">
+            {{this.settingsService.usePlayer ? this.settingsService.PLAYER : this.settingsService.TEAM}} Names
+          </div>
+          <div class="names-hint">Leave blank to use the default name. Saving names keeps scores.</div>
+          @for (control of nameControls; track $index) {
+            <div class="settings-value-ctn">
+              <div data-name-label class="settings-value-label">{{this.settingsService.getDefaultPlayerName($index)}}</div>
+              <mat-form-field class="settings-value-form-field" appearance="outline" subscriptSizing="dynamic">
+                <input matInput data-name-input
+                  type="text"
+                  maxlength="40"
+                  [placeholder]="this.settingsService.getDefaultPlayerName($index)"
+                  [attr.aria-label]="this.settingsService.getDefaultPlayerName($index) + ' name'"
+                  [formControl]="control"
+                  (keydown.enter)="namesValid && saveNames()"
+                  >
+              </mat-form-field>
+            </div>
+          }
+          <button data-button-save-names type="button"
+            (click)="saveNames()"
+            [disabled]="!namesValid"
+            class="apply-button names-button">Save Names
+          </button>
+        </div>
+
         <div class="buttons">
           <button data-button-apply
             (click)="applyToSettings()"

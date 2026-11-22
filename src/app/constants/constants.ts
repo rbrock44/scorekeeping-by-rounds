@@ -4,6 +4,7 @@ export const APPLY_SETTING_MESSAGE: string = 'Applying settings changes will res
 export const RESET_SCORES_SUCCESS_MESSAGE: string = 'Scores reset successfully.';
 export const RESET_EVERYTHING_SUCCESS_MESSAGE: string = 'Settings and scores reset successfully.';
 export const APPLY_SETTING_SUCCESS_MESSAGE: string = 'Settings applied successfully.';
+export const SAVE_NAMES_SUCCESS_MESSAGE: string = 'Names saved successfully.';
 export const ACTION_CANCELLED_MESSAGE: string = 'Action Cancelled.';
 
 export const IMPORT_GAME_MESSAGE: string = 'This will overwrite your current settings and scores with the imported file.';

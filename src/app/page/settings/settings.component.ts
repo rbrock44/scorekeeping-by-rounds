@@ -15,7 +15,8 @@ import {
   RESET_EVERYTHING_MESSAGE,
   RESET_EVERYTHING_SUCCESS_MESSAGE,
   RESET_SCORES_MESSAGE,
-  RESET_SCORES_SUCCESS_MESSAGE
+  RESET_SCORES_SUCCESS_MESSAGE,
+  SAVE_NAMES_SUCCESS_MESSAGE
 } from '../../constants/constants';
 import {GameExportModel} from '../../model/game-export.model';
 import { MatFormField, MatError, MatLabel } from '@angular/material/form-field';
@@ -61,6 +62,9 @@ export class SettingsComponent implements OnInit, OnDestroy {
   colorControl: UntypedFormControl = new UntypedFormControl('', [Validators.required]);
 
   settingsFormGroup: UntypedFormGroup;
+
+  // One control per player/team slot; saved separately from settings so renaming never resets scores.
+  nameControls: UntypedFormControl[] = [];
 
   ngOnInit() {
     this.settingsFormGroup = new UntypedFormGroup({
@@ -111,6 +115,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
             this.applyNextRoundControl.value,
             this.bonusRoundControl.value
           );
+          this.buildNameControls();
           this.alertService.success(APPLY_SETTING_SUCCESS_MESSAGE, Date.now());
         } else {
           this.alertService.warn(ACTION_CANCELLED_MESSAGE, Date.now());
@@ -207,6 +212,25 @@ export class SettingsComponent implements OnInit, OnDestroy {
     this.titleControl.setValue(this.settingsService.title);
 
     this.colorControl.setValue(this.settingsService.color);
+
+    this.buildNameControls();
+  }
+
+  buildNameControls(): void {
+    this.nameControls = [];
+    for (let i = 0; i < this.settingsService.numberOfPlayers; i++) {
+      this.nameControls.push(new UntypedFormControl(this.settingsService.names?.[i] ?? '', [Validators.maxLength(40)]));
+    }
+  }
+
+  get namesValid(): boolean {
+    return this.nameControls.every(control => control.valid);
+  }
+
+  saveNames(): void {
+    this.settingsService.updateNames(this.nameControls.map(control => control.value));
+    this.buildNameControls();
+    this.alertService.success(SAVE_NAMES_SUCCESS_MESSAGE, Date.now());
   }
 
   setColor(): void {

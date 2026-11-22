@@ -62,3 +62,36 @@ describe('SettingsService page history', () => {
     expect(service.show[Pages.Rankings]).toBe(true);
   });
 });
+
+describe('SettingsService names', () => {
+  let service: SettingsService;
+
+  beforeEach(() => {
+    window.localStorage.clear();
+    TestBed.configureTestingModule({
+      providers: [ExcelService, SettingsService, provideLocationMocks()]
+    });
+    service = TestBed.inject(SettingsService);
+  });
+
+  afterEach(() => window.localStorage.clear());
+
+  it('should fall back to the default name when none is set', () => {
+    expect(service.getPlayerName(0)).toBe('Player 1');
+  });
+
+  it('should use a custom name and keep scores', () => {
+    service.scores[0].score[0] = 7;
+    service.updateNames(['  Alice  ', '']);
+    expect(service.getPlayerName(0)).toBe('Alice');
+    expect(service.getPlayerName(1)).toBe('Player 2');
+    expect(service.scores[0].score[0]).toBe(7);
+  });
+
+  it('should persist names to local storage', () => {
+    service.updateNames(['Alice']);
+    service.readLocalStorage();
+    expect(service.names[0]).toBe('Alice');
+    expect(service.names.length).toBe(service.numberOfPlayers);
+  });
+});

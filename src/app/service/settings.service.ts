@@ -41,6 +41,8 @@ export class SettingsService implements OnDestroy {
   lastRoundNumber: number;
   scores: PlayerModel[];
   totals: number[];
+  // Custom name per player/team slot; an empty entry falls back to "Player N" / "Team N".
+  names: string[];
   color: string;
 
   TEAM: string = 'Team';
@@ -151,6 +153,7 @@ export class SettingsService implements OnDestroy {
     this.shouldSortByPlayer = sortByRank;
     this.showLastRoundScores = showLastRound;
     this.applyScoresNextRound = applyScoresNextRound;
+    this.names = this.fitNamesToPlayers(this.names);
     this.resetScores(true);
 
     this.saveToLocalStorage();
@@ -171,6 +174,7 @@ export class SettingsService implements OnDestroy {
     this.applyScoresNextRound = _.cloneDeep(this.getBoolean(TRUE_DEFAULT));
 
     this.title = _.cloneDeep(TITLE_DEFAULT);
+    this.names = this.fitNamesToPlayers([]);
     this.setColor(_.cloneDeep(COLOR_DEFAULT));
 
     this.resetScores(true);
@@ -194,8 +198,29 @@ export class SettingsService implements OnDestroy {
 
   //#region String Concatenation Methods
   public getPlayerName(num: number): string {
+    const custom: string = (this.names?.[num] ?? '').trim();
+    return custom || this.getDefaultPlayerName(num);
+  }
+
+  public getDefaultPlayerName(num: number): string {
     const name: string = this.usePlayer ? 'Player ' : 'Team ';
     return name + (num + 1);
+  }
+
+  // Renames players/teams without touching scores; blank entries go back to the default name.
+  public updateNames(names: string[]): void {
+    this.names = this.fitNamesToPlayers(names.map(name => (name ?? '').trim()));
+    this.saveToLocalStorage();
+    this.scoreChanged();
+    this.lastRoundChanged(this.lastRoundNumber);
+  }
+
+  private fitNamesToPlayers(names: string[]): string[] {
+    const fitted: string[] = [];
+    for (let i = 0; i < this.numberOfPlayers; i++) {
+      fitted.push(typeof names?.[i] === 'string' ? names[i] : '');
+    }
+    return fitted;
   }
 
   public makeRankingTitle(): string {
@@ -393,6 +418,7 @@ export class SettingsService implements OnDestroy {
       applyScoresNextRound: this.applyScoresNextRound,
       hasBonusRound: this.hasBonusRound,
       color: this.color,
+      names: _.cloneDeep(this.names),
       scores: _.cloneDeep(this.scores),
       totals: _.cloneDeep(this.totals)
     };
@@ -470,6 +496,7 @@ export class SettingsService implements OnDestroy {
     this.hasBonusRound = !!data.hasBonusRound;
     this.scores = _.cloneDeep(data.scores);
     this.totals = _.cloneDeep(data.totals);
+    this.names = this.fitNamesToPlayers(Array.isArray(data.names) ? data.names : []);
 
     if (data.color) {
       this.setColor(data.color);
@@ -506,6 +533,7 @@ export class SettingsService implements OnDestroy {
 
     this.scores = this.getScoresOrDefault(false);
     this.totals = this.getTotalsOrDefault(false);
+    this.names = this.getNamesOrDefault();
 
     this.setColor(this.getItemOrDefault('color', COLOR_DEFAULT));
   }
@@ -526,6 +554,19 @@ export class SettingsService implements OnDestroy {
 
   private isNullOrUndefined(str: string): boolean {
     return str == null || str === 'undefined' || str === 'null';
+  }
+
+  private getNamesOrDefault(): string[] {
+    const stored: string = window.localStorage.getItem('names');
+    let value: unknown = [];
+    if (!this.isNullOrUndefined(stored)) {
+      try {
+        value = JSON.parse(stored);
+      } catch {
+        value = [];
+      }
+    }
+    return this.fitNamesToPlayers(Array.isArray(value) ? value : []);
   }
 
   private getTotalsOrDefault(useDefault: boolean): number[] {
@@ -618,6 +659,10 @@ export class SettingsService implements OnDestroy {
       new LocalStorageSaveItem({
         key: 'totals',
         value: JSON.stringify(this.totals)
+      }),
+      new LocalStorageSaveItem({
+        key: 'names',
+        value: JSON.stringify(this.names ?? [])
       }),
     ];
 

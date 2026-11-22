@@ -18,6 +18,8 @@ export interface GameExportModel {
   applyScoresNextRound: boolean;
   hasBonusRound: boolean;
   color: string;
+  // Optional so backups made before names existed still import.
+  names?: string[];
   scores: PlayerModel[];
   totals: number[];
 }
