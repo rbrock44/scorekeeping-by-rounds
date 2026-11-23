@@ -20,9 +20,7 @@ import {
   RESET_SCORES_MESSAGE,
   RESET_SCORES_SAVED_SUCCESS_MESSAGE,
   RESET_SCORES_SUCCESS_MESSAGE,
-  SAVE_NAMES_SUCCESS_MESSAGE,
-  SHARE_GAME_COPIED_MESSAGE,
-  SHARE_GAME_FAILED_MESSAGE
+  SAVE_NAMES_SUCCESS_MESSAGE
 } from '../../constants/constants';
 import {GameExportModel} from '../../model/game-export.model';
 import { MatFormField, MatError, MatLabel } from '@angular/material/form-field';
@@ -143,16 +141,6 @@ export class SettingsComponent implements OnInit, OnDestroy {
           this.alertService.warn(ACTION_CANCELLED_MESSAGE, Date.now());
         }
       });
-    }
-  }
-
-  async shareGame(): Promise<void> {
-    try {
-      if (await this.settingsService.shareGameLink() === 'copied') {
-        this.alertService.success(SHARE_GAME_COPIED_MESSAGE, Date.now());
-      }
-    } catch {
-      this.alertService.error(SHARE_GAME_FAILED_MESSAGE, Date.now());
     }
   }
 

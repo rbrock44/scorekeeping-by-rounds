@@ -1,6 +1,8 @@
 import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { SettingsService } from '../../service/settings.service';
 import { ThemeService } from '../../service/theme.service';
+import { AlertService } from '../../service/alert.service';
+import { SHARE_GAME_COPIED_MESSAGE, SHARE_GAME_FAILED_MESSAGE } from '../../constants/constants';
 
 @Component({
     selector: 'app-header',
@@ -51,6 +53,21 @@ import { ThemeService } from '../../service/theme.service';
             class="nav-bar-link"
           data-history-nav>History</a>
         </nav>
+        <div class="header-actions">
+        <button type="button"
+          class="share-button"
+          aria-label="Share game link"
+          title="Share game link"
+          (click)="shareGame()"
+        data-share-game>
+          <svg class="share-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <circle cx="18" cy="5" r="3"></circle>
+            <circle cx="6" cy="12" r="3"></circle>
+            <circle cx="18" cy="19" r="3"></circle>
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+          </svg>
+        </button>
         <button type="button"
           class="theme-toggle"
           [class.is-dark]="themeService.isDark"
@@ -73,6 +90,7 @@ import { ThemeService } from '../../service/theme.service';
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"></path>
           </svg>
         </button>
+        </div>
       </div>
     </div>
     `,
@@ -83,9 +101,20 @@ import { ThemeService } from '../../service/theme.service';
 export class HeaderComponent {
   service = inject(SettingsService);
   themeService = inject(ThemeService);
+  private alertService = inject(AlertService);
 
 
   click(index: number): void {
     this.service.navigateTo(index);
+  }
+
+  async shareGame(): Promise<void> {
+    try {
+      if (await this.service.shareGameLink() === 'copied') {
+        this.alertService.success(SHARE_GAME_COPIED_MESSAGE, Date.now());
+      }
+    } catch {
+      this.alertService.error(SHARE_GAME_FAILED_MESSAGE, Date.now());
+    }
   }
 }

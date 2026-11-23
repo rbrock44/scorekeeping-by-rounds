@@ -35,6 +35,13 @@ describe('HeaderComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should put the share button beside the theme toggle', () => {
+    fixture.detectChanges();
+    const actions: HTMLElement = fixture.nativeElement.querySelector('.header-actions');
+    expect(actions.querySelector('[data-share-game]')).toBeTruthy();
+    expect(actions.querySelector('[data-theme-toggle]')).toBeTruthy();
+  });
+
   it('should have correct links in header', () => {
     links.forEach((item, index) => {
       expectElementToContainContentAtIndex(

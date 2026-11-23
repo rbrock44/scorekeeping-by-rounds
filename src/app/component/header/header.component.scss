@@ -53,6 +53,15 @@
   }
 }
 
+// Share and theme sit together on the right, so the nav links wrap without splitting them.
+.header-actions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.share-button,
 .theme-toggle {
   position: relative;
   flex: none;
@@ -80,6 +89,7 @@
   }
 }
 
+.share-icon,
 .theme-toggle-icon {
   grid-area: 1 / 1;
   width: 20px;
