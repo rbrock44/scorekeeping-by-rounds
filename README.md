@@ -1,31 +1,28 @@
 # Scorekeeping By Rounds
 
 > This application was created to keep score of players or teams for any number of rounds (including a bonus round) <br/>
-> [Live - Scorekeeping by Rounds Website](https://scorekeeping-by-rounds.ryan-brock.com/) <br/>
+> [Live - Scorekeeping By Rounds](https://scorekeeping-by-rounds.ryan-brock.com/) <br/>
  
 ![Main webpage - Ranking](/pics/ranking-page.png)
 
 ---
 
-## 📚 Table of Contents
+## Table of Contents
 
-- [What's My Purpose?](#-whats-my-purpose)
-- [How to Use](#-how-to-use)
-  - [Settings](#settings)
-  - [Score Entry](#advanced-search)
-  - [Rankings](#Rankings)
-- [Technologies](#-technologies)
-- [Getting Started (Local Setup)](#-getting-started-local-setup)
+- [What's My Purpose?](#whats-my-purpose)
+- [How to Use](#how-to-use)
+- [Technologies](#technologies)
+- [Getting Started (Local Setup)](#getting-started-local-setup)
   - [Run Locally](#run-locally)
   - [Test](#test)
-  - [GitHub Hooks](#github-hooks)
+  - [GitHub Actions](#github-actions)
   - [Build](#build)
   - [Deploy](#deploy)
-- [How to Contribute](#-how-to-contribute)
+- [How to Contribute](#how-to-contribute)
 
 ---
 
-## 🧠 What's My Purpose?
+## What's My Purpose?
 
 This single page angular frontend was created keep score of players or teams for any number of rounds (including a bonus round) <br/>
 
@@ -35,7 +32,7 @@ I was inspired to create this after attending a STL Team Transplant Trivia where
 
 ---
 
-## 🚦 How to Use
+## How to Use
 
 ### Settings
 
@@ -62,8 +59,6 @@ Buttons - Description
 - Reset Everything - Resets the scores and the settings<br/>
 - Export Scores - Exports the current scores to an excel document (hopefully you'd do this when the game was over)<br/>
 
----
-
 ### Score Entry
 
 ![Score entry webpage](/pics/score-entry-page.png)
@@ -72,17 +67,13 @@ Allows the user to navigate to different rounds and input each player's/team's s
 
 The 'Apply' button must be clicked in order for the scored to be saved <br/>
 
----
-
 ### Rankings
-
-![Ranking webpage](/pics/ranking-page.png)
 
 Shows the total scores and depending on the settings it will show the last round entered scores <br/>
 
 ---
 
-## 🛠 Technologies
+## Technologies
 
 - Framework: `Angular 22`
 - Language: `TypeScript 6`
@@ -93,12 +84,10 @@ Shows the total scores and depending on the settings it will show the last round
 
 ---
 
-## 🚀 Getting Started (Local Setup)
+## Getting Started (Local Setup)
 
-* Install [node](https://nodejs.org/en) - v24 is needed
-* Clone [repo](https://github.com/rbrock44/scorekeeping-by-rounds)
-
----
+- Install [Node](https://nodejs.org/en) 24 (pinned in `.nvmrc`)
+- Clone the [repo](https://github.com/rbrock44/scorekeeping-by-rounds)
 
 ### Run Locally
 
@@ -107,40 +96,37 @@ npm install
 npm start
 ```
 
----
+Opens at `http://localhost:4200`.
 
 ### Test
 
-- Unit
-  - ng test || npm run test
-- Integration
-  - ng e2e || npm run e2e
-        
----
+```
+npm test
+```
 
-### Github Hooks
+Unit tests run with Karma.
 
-- Build
-    - Trigger: On Push to Main
-    - Action(s): Builds application then kicks off gh page action to deploy build output
+### GitHub Actions
 
----
+- `deploy.yml`
+    - Trigger: push to `master` or `main`
+    - Steps: installs dependencies, runs unit tests (`ng test --watch=false --browsers=ChromeHeadless`), builds with `npm run deploy`, adds the `CNAME`, publishes `dist/scorekeeping-by-rounds` to GitHub Pages
 
 ### Build
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
+```
+npm run build
+```
 
----
+Output goes to `dist/scorekeeping-by-rounds/`.
 
 ### Deploy
 
-Run `npm run prod` to build and deploy the project. Make sure to be on `master` and that it is up to date before running the command. It's really meant to be a CI/CD action
+Pushing to `master` deploys through GitHub Actions. `npm run prod` builds and publishes from your machine with `gh-pages`, but CI is the normal path.
 
 ---
 
-## 🤝 How to Contribute
+## How to Contribute
 
 Found a typo or a small, obvious fix? Open a PR directly.
 Want to change behavior or add something bigger? Open an issue first so we can talk it through before you put in the work.
-
----
