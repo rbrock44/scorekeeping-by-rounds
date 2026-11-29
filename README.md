@@ -85,7 +85,10 @@ Shows the total scores and depending on the settings it will show the last round
 ## 🛠 Technologies
 
 - Framework: `Angular 22`
-- Testing: `Karma`
+- Language: `TypeScript 6`
+- UI: `Angular Material 22`
+- Testing: `Karma 6`
+- Runtime: `Node 24`
 - Deployment: `GitHub Pages`
 
 ---
