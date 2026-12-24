@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import {ScoreEntryPageComponent} from './score-entry-page.component';
 import {CommonModule} from '@angular/common';
@@ -14,8 +14,8 @@ describe('ScoreEntryPageComponent', () => {
   let component: ScoreEntryPageComponent;
   let fixture: ComponentFixture<ScoreEntryPageComponent>;
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
     imports: [
     CommonModule,
     FormsModule,
@@ -31,7 +31,7 @@ describe('ScoreEntryPageComponent', () => {
     ],
 })
       .compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ScoreEntryPageComponent);
