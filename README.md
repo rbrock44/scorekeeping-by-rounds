@@ -118,7 +118,7 @@ Unit tests run with Vitest.
 npm run build
 ```
 
-Output goes to `dist/scorekeeping-by-rounds/`.
+Output goes to `dist/scorekeeping-by-rounds/`. `npm run deploy` also runs `scripts/finish-static-build.mjs`, which gives every route its own copy of `index.html` and adds `404.html`, since GitHub Pages only serves files.
 
 ### Deploy
 

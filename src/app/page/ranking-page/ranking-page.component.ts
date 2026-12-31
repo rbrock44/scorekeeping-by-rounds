@@ -82,7 +82,6 @@ export class RankingPageComponent implements OnInit, OnDestroy {
     }, 20000);
     // 20000 = 20 seconds
 
-    this.settingsService.restorePageFromUrl();
   }
 
   ngOnDestroy(): void {

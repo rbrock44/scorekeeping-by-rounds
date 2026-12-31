@@ -1,29 +1,34 @@
-import { Routes } from '@angular/router';
+import { inject } from '@angular/core';
+import { RedirectFunction, Router, Routes } from '@angular/router';
 import { MainComponent } from './page/main/main.component';
-import { RankingPageComponent } from './page/ranking-page/ranking-page.component';
-import { ScoreEntryPageComponent } from './page/score-entry-page/score-entry-page.component';
-import { BonusEntryComponent } from './page/bonus-entry/bonus-entry.component';
-import { SettingsComponent } from './page/settings/settings.component';
+import { Pages } from './constants/constants';
+
+/** Every page lives at `/?page=<name>`, so a page's own path sends visitors there. */
+const toPage = (page: Pages): RedirectFunction => ({ queryParams }) =>
+  inject(Router).createUrlTree(['/'], {
+    queryParams: page === Pages.Rankings ? queryParams : { ...queryParams, page: Pages[page] }
+  });
 
 export const routes: Routes = [
   {
     path: '',
+    pathMatch: 'full',
     component: MainComponent,
   },
   {
     path: 'rankings',
-    component: RankingPageComponent,
+    redirectTo: toPage(Pages.Rankings),
   },
   {
     path: 'score-entry',
-    component: ScoreEntryPageComponent,
+    redirectTo: toPage(Pages.ScoreEntry),
   },
   {
     path: 'bonus-round',
-    component: BonusEntryComponent,
+    redirectTo: toPage(Pages.BonusRoundEntry),
   },
   {
     path: 'settings',
-    component: SettingsComponent,
+    redirectTo: toPage(Pages.Settings),
   }
 ];

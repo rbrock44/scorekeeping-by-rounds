@@ -28,6 +28,8 @@ export class MainComponent implements OnInit {
   private alertService = inject(AlertService);
 
   ngOnInit(): void {
+    // Before the first render, so the page that shows is already the right one.
+    this.service.restorePageFromUrl();
     this.loadSharedGame();
   }
 
