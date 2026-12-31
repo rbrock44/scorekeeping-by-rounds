@@ -17,6 +17,7 @@ const GAME_EXPORT_EXTENSION = '.json';
 // "z" = deflate-compressed JSON, "j" = plain JSON (browsers without CompressionStream).
 export const SHARE_PARAM = 'game';
 const HISTORY_KEY = 'history';
+const DAMAGED_SUFFIX = '-damaged';
 // Oldest games drop off past this, so history can't fill up localStorage.
 const HISTORY_LIMIT = 100;
 
@@ -343,7 +344,12 @@ export class SettingsService implements OnDestroy {
   }
 
   private updateTotals(): void {
-    this.totals = [this.numberOfPlayers];
+    this.totals = this.calculateTotals();
+    this.saveToLocalStorage();
+  }
+
+  private calculateTotals(): number[] {
+    const totals: number[] = [];
 
     let i: number = 0;
     let x: number;
@@ -361,10 +367,10 @@ export class SettingsService implements OnDestroy {
         }
       }
 
-      this.totals[i] = total;
+      totals[i] = total;
     }
 
-    this.saveToLocalStorage();
+    return totals;
   }
 
   private getMinIndex(player: PlayerModel): number {
@@ -778,9 +784,43 @@ export class SettingsService implements OnDestroy {
     return this.fitNamesToPlayers(Array.isArray(value) ? value : []);
   }
 
+  /** A saved list, [] when there is none, or null when it is damaged. */
+  private readList<T>(key: string, isValid: (entry: unknown) => entry is T): T[] | null {
+    const stored: string = window.localStorage.getItem(key);
+    if (this.isNullOrUndefined(stored)) {
+      return [];
+    }
+
+    try {
+      const parsed: unknown = JSON.parse(stored);
+      if (Array.isArray(parsed) && parsed.every(isValid)) {
+        return parsed;
+      }
+    } catch {
+      // Falls through to the same handling as any other value that isn't a valid list.
+    }
+
+    this.keepDamagedItem(key, stored);
+    return null;
+  }
+
+  // The next save overwrites the key, so the text is set aside in case it can be repaired by hand.
+  private keepDamagedItem(key: string, item: string): void {
+    try {
+      window.localStorage.setItem(key + DAMAGED_SUFFIX, item);
+    } catch {
+      // No room for a copy; opening the app matters more.
+    }
+  }
+
   private getTotalsOrDefault(useDefault: boolean): number[] {
-    const total: string = window.localStorage.getItem('totals');
-    let value: number[] = !this.isNullOrUndefined(total) ? JSON.parse(total) : _.cloneDeep([]);
+    const stored: number[] | null = this.readList('totals', (total): total is number => typeof total === 'number');
+    // Damaged totals can be worked out again, as long as every player's scores were read.
+    if (stored === null && !useDefault && this.scores.length >= this.numberOfPlayers) {
+      return this.calculateTotals();
+    }
+
+    let value: number[] = stored ?? [];
 
     if (value.length === 0 || useDefault) {
       let i: number = 0;
@@ -795,8 +835,10 @@ export class SettingsService implements OnDestroy {
   }
 
   private getScoresOrDefault(useDefault: boolean): PlayerModel[] {
-    const score: string = window.localStorage.getItem('scores');
-    let value: PlayerModel[] = !this.isNullOrUndefined(score) ? JSON.parse(score) : _.cloneDeep([]);
+    let value: PlayerModel[] = this.readList(
+      'scores',
+      (player): player is PlayerModel => Array.isArray((player as PlayerModel | null)?.score)
+    ) ?? [];
 
     if (value.length === 0 || useDefault) {
       let i: number = 0;

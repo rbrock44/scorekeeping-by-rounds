@@ -63,6 +63,50 @@ describe('SettingsService page history', () => {
     });
 });
 
+describe('SettingsService damaged storage', () => {
+    const create = (): SettingsService => {
+        TestBed.configureTestingModule({
+            providers: [ExcelService, SettingsService, provideLocationMocks()]
+        });
+        return TestBed.inject(SettingsService);
+    };
+
+    beforeEach(() => {
+        window.localStorage.clear();
+        window.localStorage.setItem('players', '2');
+        window.localStorage.setItem('rounds', '2');
+    });
+    afterEach(() => window.localStorage.clear());
+
+    it('should open with zero scores when they cannot be read, and keep the text', () => {
+        for (const damaged of ['[{"score":[1,', '{"score":[1]}', '[null,null]']) {
+            TestBed.resetTestingModule();
+            window.localStorage.setItem('scores', damaged);
+
+            expect(create().scores).toEqual([{ score: [0, 0], bonus: 0 }, { score: [0, 0], bonus: 0 }]);
+            expect(window.localStorage.getItem('scores-damaged')).toBe(damaged);
+        }
+    });
+
+    it('should work damaged totals out again from the scores', () => {
+        window.localStorage.setItem('scores', '[{"score":[3,4],"bonus":0},{"score":[1,1],"bonus":0}]');
+        window.localStorage.setItem('totals', '[7,');
+
+        expect(create().totals).toEqual([7, 2]);
+    });
+
+    it('should leave a readable game alone', () => {
+        window.localStorage.setItem('scores', '[{"score":[3,4],"bonus":0},{"score":[1,1],"bonus":0}]');
+        window.localStorage.setItem('totals', '[7,2]');
+
+        const service = create();
+
+        expect(service.scores[0].score).toEqual([3, 4]);
+        expect(service.totals).toEqual([7, 2]);
+        expect(window.localStorage.getItem('scores-damaged')).toBeNull();
+    });
+});
+
 describe('SettingsService names', () => {
     let service: SettingsService;
 
